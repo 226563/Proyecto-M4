@@ -46,3 +46,14 @@ export function validateRegistration(
 
   return null
 }
+
+/**
+ * Valida que el título de una tarea no esté vacío antes de guardarla.
+ */
+export function validateTodoTitle(title: string): string | null {
+  if (!title.trim()) {
+    return 'Escribí un título para la tarea.'
+  }
+
+  return null
+}
