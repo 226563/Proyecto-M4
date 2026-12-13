@@ -16,5 +16,6 @@ export interface AuthContextValue {
   clearError: () => void
   register: (credentials: AuthCredentials) => Promise<void>
   login: (credentials: AuthCredentials) => Promise<void>
+  loginWithGoogle: () => Promise<void>
   logout: () => Promise<void>
 }

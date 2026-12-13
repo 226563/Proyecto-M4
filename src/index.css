@@ -150,6 +150,40 @@ body {
   background: #f1f5f9;
 }
 
+.btn-google {
+  width: 100%;
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.btn-google:hover:not(:disabled) {
+  background: #f8fafc;
+}
+
+.google-mark {
+  color: #4285f4;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
 .alert-error {
   padding: 0.75rem 0.9rem;
   border-radius: 8px;

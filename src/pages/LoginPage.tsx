@@ -5,7 +5,7 @@ import { useAuth } from '../hooks/useAuth'
 import { validateAuthCredentials } from '../utils/validation'
 
 export function LoginPage() {
-  const { user, error, clearError, login } = useAuth()
+  const { user, error, clearError, login, loginWithGoogle } = useAuth()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -33,6 +33,10 @@ export function LoginPage() {
       onValidate={(email, password) => validateAuthCredentials(email, password)}
       onSubmit={async (email, password) => {
         await login({ email, password })
+        navigate('/tasks', { replace: true })
+      }}
+      onGoogleLogin={async () => {
+        await loginWithGoogle()
         navigate('/tasks', { replace: true })
       }}
     />

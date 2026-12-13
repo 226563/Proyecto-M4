@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import {
   loginWithEmail,
+  loginWithGoogle,
   logoutUser,
   registerWithEmail,
   subscribeToAuthChanges,
@@ -59,12 +60,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [runAuthAction],
   )
 
+  const googleLogin = useCallback(async () => {
+    await runAuthAction(() => loginWithGoogle())
+  }, [runAuthAction])
+
   const logout = useCallback(async () => {
     await runAuthAction(() => logoutUser())
   }, [runAuthAction])
 
   return (
-    <AuthContext.Provider value={{ user, loading, error, clearError, register, login, logout }}>
+    <AuthContext.Provider
+      value={{ user, loading, error, clearError, register, login, loginWithGoogle: googleLogin, logout }}
+    >
       {children}
     </AuthContext.Provider>
   )

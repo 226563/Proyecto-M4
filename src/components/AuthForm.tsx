@@ -14,6 +14,7 @@ interface AuthFormProps {
   onClearError: () => void
   onValidate: (email: string, password: string, confirmPassword: string) => string | null
   onSubmit: (email: string, password: string) => Promise<void>
+  onGoogleLogin: () => Promise<void>
 }
 
 /**
@@ -32,14 +33,17 @@ export function AuthForm({
   onClearError,
   onValidate,
   onSubmit,
+  onGoogleLogin,
 }: AuthFormProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [validationError, setValidationError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false)
 
   const displayedError = validationError ?? serverError
+  const isBusy = isSubmitting || isGoogleSubmitting
 
   const resetErrors = () => {
     if (validationError) setValidationError(null)
@@ -63,6 +67,18 @@ export function AuthForm({
       // El mensaje amigable ya queda guardado en serverError desde AuthContext.
     } finally {
       setIsSubmitting(false)
+    }
+  }
+
+  const handleGoogleLogin = async () => {
+    resetErrors()
+    setIsGoogleSubmitting(true)
+    try {
+      await onGoogleLogin()
+    } catch {
+      // El mensaje amigable ya queda guardado en serverError desde AuthContext.
+    } finally {
+      setIsGoogleSubmitting(false)
     }
   }
 
@@ -93,7 +109,7 @@ export function AuthForm({
                 resetErrors()
                 setEmail(event.target.value)
               }}
-              disabled={isSubmitting}
+              disabled={isBusy}
               required
             />
           </div>
@@ -110,7 +126,7 @@ export function AuthForm({
                 resetErrors()
                 setPassword(event.target.value)
               }}
-              disabled={isSubmitting}
+              disabled={isBusy}
               required
             />
           </div>
@@ -128,16 +144,30 @@ export function AuthForm({
                   resetErrors()
                   setConfirmPassword(event.target.value)
                 }}
-                disabled={isSubmitting}
+                disabled={isBusy}
                 required
               />
             </div>
           )}
 
-          <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+          <button type="submit" className="btn btn-primary" disabled={isBusy}>
             {isSubmitting ? submittingLabel : submitLabel}
           </button>
         </form>
+
+        <div className="auth-divider">
+          <span>o</span>
+        </div>
+
+        <button
+          type="button"
+          className="btn btn-google"
+          onClick={handleGoogleLogin}
+          disabled={isBusy}
+        >
+          <span className="google-mark" aria-hidden="true">G</span>
+          {isGoogleSubmitting ? 'Conectando con Google...' : 'Continuar con Google'}
+        </button>
 
         <p className="auth-footer">
           {footerText} <Link to={footerLinkTo}>{footerLinkText}</Link>

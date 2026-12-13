@@ -1,7 +1,9 @@
 import {
   createUserWithEmailAndPassword,
+  GoogleAuthProvider,
   onAuthStateChanged,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   type Unsubscribe,
   type User,
@@ -30,6 +32,17 @@ export async function registerWithEmail({ email, password }: AuthCredentials): P
  */
 export async function loginWithEmail({ email, password }: AuthCredentials): Promise<AuthUser> {
   const credential = await signInWithEmailAndPassword(auth, email.trim(), password)
+  return mapFirebaseUser(credential.user)
+}
+
+/**
+ * Inicia sesión o crea una cuenta nueva usando Google.
+ */
+export async function loginWithGoogle(): Promise<AuthUser> {
+  const provider = new GoogleAuthProvider()
+  provider.setCustomParameters({ prompt: 'select_account' })
+
+  const credential = await signInWithPopup(auth, provider)
   return mapFirebaseUser(credential.user)
 }
 

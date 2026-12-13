@@ -8,6 +8,11 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   'auth/too-many-requests': 'Demasiados intentos seguidos. Esperá unos minutos antes de volver a intentar.',
   'auth/network-request-failed': 'No hay conexión a internet. Revisá tu red e intentá de nuevo.',
   'auth/user-disabled': 'Esta cuenta fue deshabilitada.',
+  'auth/popup-closed-by-user': 'Se cerró la ventana de Google antes de completar el acceso.',
+  'auth/popup-blocked': 'El navegador bloqueó la ventana de Google. Permití las ventanas emergentes e intentá otra vez.',
+  'auth/unauthorized-domain': 'Este dominio no está autorizado para iniciar sesión con Google en Firebase.',
+  'auth/account-exists-with-different-credential':
+    'Ya existe una cuenta con ese email. Iniciá sesión con el método que usaste al registrarte.',
 }
 
 function getFirebaseErrorCode(error: unknown): string | null {

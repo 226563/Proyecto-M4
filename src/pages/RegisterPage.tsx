@@ -5,7 +5,7 @@ import { useAuth } from '../hooks/useAuth'
 import { validateRegistration } from '../utils/validation'
 
 export function RegisterPage() {
-  const { user, error, clearError, register } = useAuth()
+  const { user, error, clearError, register, loginWithGoogle } = useAuth()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -33,6 +33,10 @@ export function RegisterPage() {
       onValidate={validateRegistration}
       onSubmit={async (email, password) => {
         await register({ email, password })
+        navigate('/tasks', { replace: true })
+      }}
+      onGoogleLogin={async () => {
+        await loginWithGoogle()
         navigate('/tasks', { replace: true })
       }}
     />
