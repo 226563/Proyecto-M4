@@ -68,6 +68,8 @@ export function TodoItem({ todo, onToggle, onEdit, onDelete }: TodoItemProps) {
     try {
       await onDelete(todo.id)
     } catch {
+      // El error general se muestra arriba desde useTodos.
+    } finally {
       setIsBusy(false)
     }
   }
