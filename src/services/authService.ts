@@ -54,6 +54,20 @@ export async function logoutUser(): Promise<void> {
 }
 
 /**
+ * Obtiene el token de autenticación del usuario actual.
+ * La función de Vercel utiliza este token para verificar la identidad del usuario.
+ */
+export async function getCurrentUserIdToken(): Promise<string> {
+  const currentUser = auth.currentUser
+
+  if (!currentUser) {
+    throw new Error('No hay ningún usuario autenticado.')
+  }
+
+  return currentUser.getIdToken()
+}
+
+/**
  * Se suscribe a los cambios de sesión (patrón Observer).
  * Firebase avisa automáticamente al cargar la página o cuando el usuario entra o sale.
  */
