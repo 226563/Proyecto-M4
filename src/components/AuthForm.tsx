@@ -165,7 +165,29 @@ export function AuthForm({
           onClick={handleGoogleLogin}
           disabled={isBusy}
         >
-          <span className="google-mark" aria-hidden="true">G</span>
+          <svg
+            className="google-mark"
+            viewBox="0 0 48 48"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              fill="#4285F4"
+              d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-2 4.7-4.3 6.1l6.9 5.3c4-3.7 6-9.1 6-15.1z"
+            />
+            <path
+              fill="#34A853"
+              d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.9-5.3c-1.8 1.2-4 1.9-6.6 1.9-5.1 0-9.4-3.4-10.9-8l-7.1 5.5C9.4 39.6 16.2 44 24 44z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M13.1 27.8c-.4-1.2-.7-2.5-.7-3.8s.2-2.6.7-3.8L6 14.7C4.7 17.5 4 20.6 4 24s.7 6.5 2 9.3l7.1-5.5z"
+            />
+            <path
+              fill="#EA4335"
+              d="M24 12.4c3 0 5.7 1 7.8 3l5.9-5.9C34.1 6.3 29.5 4 24 4 16.2 4 9.4 8.4 6 14.7l7.1 5.5c1.5-4.6 5.8-7.8 10.9-7.8z"
+            />
+          </svg>
           {isGoogleSubmitting ? 'Conectando con Google...' : 'Continuar con Google'}
         </button>
 

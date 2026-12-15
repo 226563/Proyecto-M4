@@ -47,7 +47,7 @@ export function TasksPage() {
   return (
     <main className="page-container">
       <header className="topbar">
-        <h1>Mis Tareas</h1>
+        <h1>Mis tareas</h1>
         <div className="topbar-user">
           <span>{user?.email}</span>
           <button
