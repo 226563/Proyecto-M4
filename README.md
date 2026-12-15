@@ -1,6 +1,6 @@
-# Gestor de tareas
+# MateCode
 
-Aplicación web para que cada persona gestione sus propias tareas. La sesión se maneja con Firebase, las tareas se guardan en Firestore y el resumen por email se envía desde una función segura de Vercel usando AWS SES.
+Aplicación web para que cada persona gestione sus propias tareas. La sesión se maneja con Firebase, las tareas se guardan en Firestore y el resumen por email se envía desde una función segura de Vercel usando AWS SES. La interfaz tiene una identidad visual inspirada en MateCode, con fondo acuarelado, tarjetas color hueso y botones rosa claro.
 
 ## Preparar el proyecto en tu computadora
 
