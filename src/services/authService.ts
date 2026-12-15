@@ -36,13 +36,12 @@ export async function loginWithEmail({ email, password }: AuthCredentials): Prom
 }
 
 /**
- * Inicia sesión o crea una cuenta nueva usando Google.
+ * Inicia sesión con una cuenta de Google.
  */
 export async function loginWithGoogle(): Promise<AuthUser> {
   const provider = new GoogleAuthProvider()
-  provider.setCustomParameters({ prompt: 'select_account' })
-
   const credential = await signInWithPopup(auth, provider)
+
   return mapFirebaseUser(credential.user)
 }
 
