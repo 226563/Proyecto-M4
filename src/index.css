@@ -281,6 +281,111 @@ body::before {
   font-size: 1.5rem;
 }
 
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.notebook-icon {
+  flex: 0 0 2.5rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  overflow: visible;
+}
+
+.notebook-page {
+  fill: #fffaf0;
+  stroke: #542b3b;
+  stroke-width: 2;
+}
+
+.notebook-cover {
+  fill: var(--button-bg);
+  stroke: #542b3b;
+  stroke-width: 2;
+}
+
+.notebook-binding {
+  fill: none;
+  stroke: #542b3b;
+  stroke-width: 2;
+}
+
+.notebook-ring {
+  fill: var(--surface);
+  stroke: #542b3b;
+  stroke-width: 1.5;
+}
+
+.notebook-line {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  animation: write-note 2.8s ease-in-out infinite;
+}
+
+.notebook-line-two {
+  animation-delay: 0.45s;
+}
+
+.notebook-line-three {
+  animation-delay: 0.9s;
+}
+
+.notebook-pencil {
+  transform-box: fill-box;
+  transform-origin: 20% 85%;
+  animation: pencil-write 1.4s ease-in-out infinite alternate;
+}
+
+.notebook-spark {
+  fill: #e99a68;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkle 1.8s ease-in-out infinite;
+}
+
+@keyframes write-note {
+  0%,
+  15% {
+    stroke-dashoffset: 20;
+    opacity: 0.35;
+  }
+
+  55%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes pencil-write {
+  from {
+    transform: translate(1px, 1px) rotate(-8deg);
+  }
+
+  to {
+    transform: translate(-1px, -1px) rotate(3deg);
+  }
+}
+
+@keyframes sparkle {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.75);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
 .topbar-user {
   display: flex;
   flex-wrap: wrap;
@@ -300,6 +405,54 @@ body::before {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+}
+
+.email-verification-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 1rem 1.25rem;
+}
+
+.email-verification-content .section-title {
+  font-size: 1rem;
+  margin-bottom: 0.2rem;
+}
+
+.email-verification-content .muted-text {
+  font-size: 0.82rem;
+}
+
+.email-verification-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.45rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.email-verification-status {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: #fff0c2;
+  color: #79520d;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.email-verification-button {
+  padding: 0.5rem 0.8rem;
+  font-size: 0.8rem;
+}
+
+.email-verification-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.72rem;
 }
 
 .section-title {
@@ -408,9 +561,29 @@ body::before {
     transition: none;
   }
 
+  .notebook-line,
+  .notebook-pencil,
+  .notebook-spark {
+    animation: none;
+  }
+
+  .notebook-line {
+    stroke-dashoffset: 0;
+  }
+
   .btn:hover:not(:disabled),
   .btn:active:not(:disabled) {
     transform: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .email-verification-card {
+    grid-template-columns: 1fr;
+  }
+
+  .email-verification-button {
+    justify-self: start;
   }
 }
 

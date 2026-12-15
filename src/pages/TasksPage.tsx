@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { EmailVerificationCard } from '../components/EmailVerificationCard'
 import { TodoForm } from '../components/TodoForm'
 import { TodoList } from '../components/TodoList'
 import { useAuth } from '../hooks/useAuth'
@@ -47,7 +48,50 @@ export function TasksPage() {
   return (
     <main className="page-container">
       <header className="topbar">
-        <h1>Mis tareas</h1>
+        <div className="topbar-brand">
+          <svg
+            className="notebook-icon"
+            viewBox="0 0 48 48"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <rect className="notebook-page" x="8" y="5" width="31" height="38" rx="5" />
+            <path
+              className="notebook-cover"
+              d="M8 11a6 6 0 0 1 6-6h23a5 5 0 0 1 5 5v31a2 2 0 0 1-2 2H14a6 6 0 0 1-6-6z"
+            />
+            <path className="notebook-binding" d="M15 5v38" />
+            <circle className="notebook-ring" cx="15" cy="14" r="1.7" />
+            <circle className="notebook-ring" cx="15" cy="24" r="1.7" />
+            <circle className="notebook-ring" cx="15" cy="34" r="1.7" />
+            <path className="notebook-line notebook-line-one" d="M21 16h15" />
+            <path className="notebook-line notebook-line-two" d="M21 24h13" />
+            <path className="notebook-line notebook-line-three" d="M21 32h10" />
+            <g className="notebook-pencil">
+              <path
+                d="m33 35 9-11 3 2-9 11-4 2z"
+                fill="#e99a68"
+                stroke="#542b3b"
+                strokeWidth="1.3"
+                strokeLinejoin="round"
+              />
+              <path
+                d="m42 24 1-1 3 2-1 1z"
+                fill="#f2bfd0"
+                stroke="#542b3b"
+                strokeWidth="1"
+              />
+              <path
+                d="m32 39 4-2-3-2z"
+                fill="#f2e8d8"
+                stroke="#542b3b"
+                strokeWidth="1"
+              />
+            </g>
+            <path className="notebook-spark" d="m38 9 1.2 2.4L42 12.5l-2.8 1.1L38 16l-1.2-2.4-2.8-1.1 2.8-1.1z" />
+          </svg>
+          <h1>Mis tareas</h1>
+        </div>
         <div className="topbar-user">
           <span>{user?.email}</span>
           <button
@@ -99,6 +143,8 @@ export function TasksPage() {
           onEdit={editTodo}
           onDelete={removeTodo}
         />
+
+        <EmailVerificationCard email={user?.email ?? null} />
       </div>
     </main>
   )
