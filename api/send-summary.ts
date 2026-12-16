@@ -1,7 +1,9 @@
-import { SendEmailCommand, SESClient } from '@aws-sdk/client-ses'
-import { cert, getApps, initializeApp } from 'firebase-admin/app'
+import { SendEmailCommand } from '@aws-sdk/client-ses'
 import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
+import { getFirebaseAdminApp } from '../api-lib/firebaseAdmin.js'
+import { getSesEmailVerificationStatus } from '../api-lib/emailVerification.js'
+import { createSesClient } from '../api-lib/ses.js'
 
 interface ApiRequest {
   method?: string
@@ -13,21 +15,6 @@ interface ApiRequest {
 interface ApiResponse {
   status(code: number): ApiResponse
   json(body: { error?: string; message?: string }): void
-}
-
-function getFirebaseAdminApp() {
-  const existingApp = getApps().find((app) => app.name === 'email-summary')
-  if (existingApp) return existingApp
-
-  const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON
-  if (!serviceAccount) {
-    throw new Error('Falta configurar FIREBASE_SERVICE_ACCOUNT_JSON.')
-  }
-
-  return initializeApp(
-    { credential: cert(JSON.parse(serviceAccount)) },
-    'email-summary',
-  )
 }
 
 export default async function sendSummary(
@@ -50,12 +37,9 @@ export default async function sendSummary(
     return
   }
 
-  const region = process.env.AWS_REGION
-  const accessKeyId = process.env.AWS_ACCESS_KEY_ID
-  const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY
   const senderEmail = process.env.AWS_SES_FROM_EMAIL
 
-  if (!region || !accessKeyId || !secretAccessKey || !senderEmail) {
+  if (!senderEmail) {
     console.error('Falta configurar una o más variables de AWS SES.')
     response.status(500).json({ error: 'El envío de email no está configurado.' })
     return
@@ -85,6 +69,15 @@ export default async function sendSummary(
     const user = await auth.getUser(userId)
     if (!user.email) {
       response.status(400).json({ error: 'Tu cuenta no tiene un email asociado.' })
+      return
+    }
+
+    const sesClient = createSesClient()
+    const verificationStatus = await getSesEmailVerificationStatus(sesClient, user.email)
+    if (verificationStatus !== 'verified') {
+      response.status(403).json({
+        error: 'Verificá tu correo antes de pedir el resumen. Revisá el enlace enviado por AWS.',
+      })
       return
     }
 
@@ -119,10 +112,6 @@ export default async function sendSummary(
       taskLines,
     ].join('\n')
 
-    const sesClient = new SESClient({
-      region,
-      credentials: { accessKeyId, secretAccessKey },
-    })
     await sesClient.send(
       new SendEmailCommand({
         Source: senderEmail,

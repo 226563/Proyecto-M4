@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => {
 
   return {
     sendEmailMock: vi.fn(),
+    getVerificationMock: vi.fn(),
     authMock: {
       verifyIdToken: vi.fn(),
       getUser: vi.fn(),
@@ -22,10 +23,20 @@ const mocks = vi.hoisted(() => {
 vi.mock('@aws-sdk/client-ses', () => ({
   SESClient: class {
     send(command: unknown) {
+      if (command instanceof GetIdentityVerificationAttributesCommand) {
+        return mocks.getVerificationMock(command)
+      }
       return mocks.sendEmailMock(command)
     }
   },
   SendEmailCommand: class {
+    input: unknown
+
+    constructor(input: unknown) {
+      this.input = input
+    }
+  },
+  GetIdentityVerificationAttributesCommand: class {
     input: unknown
 
     constructor(input: unknown) {
@@ -48,6 +59,7 @@ vi.mock('firebase-admin/firestore', () => ({
   getFirestore: vi.fn(() => ({ collection: mocks.collectionMock })),
 }))
 
+import { GetIdentityVerificationAttributesCommand } from '@aws-sdk/client-ses'
 import sendSummary from './send-summary.js'
 
 function createResponse() {
@@ -74,6 +86,11 @@ describe('función de resumen por email', () => {
 
     mocks.authMock.verifyIdToken.mockResolvedValue({ uid: 'user-123' })
     mocks.authMock.getUser.mockResolvedValue({ email: 'persona@example.com' })
+    mocks.getVerificationMock.mockResolvedValue({
+      VerificationAttributes: {
+        'persona@example.com': { VerificationStatus: 'Success' },
+      },
+    })
     mocks.getSnapshotMock.mockResolvedValue({
       docs: [
         { data: () => ({ title: '  Comprar   leche ', completed: true }) },
@@ -116,6 +133,27 @@ describe('función de resumen por email', () => {
 
     expect(response.status).toHaveBeenCalledWith(401)
     expect(mocks.collectionMock).not.toHaveBeenCalled()
+    expect(mocks.sendEmailMock).not.toHaveBeenCalled()
+  })
+
+  it('no envía el resumen a un correo que aún no está verificado en SES', async () => {
+    const response = createResponse()
+    mocks.getVerificationMock.mockResolvedValue({
+      VerificationAttributes: {
+        'persona@example.com': { VerificationStatus: 'Pending' },
+      },
+    })
+
+    await sendSummary(
+      { method: 'POST', headers: { authorization: 'Bearer valid-token' } },
+      response,
+    )
+
+    expect(response.status).toHaveBeenCalledWith(403)
+    expect(response.json).toHaveBeenCalledWith({
+      error: 'Verificá tu correo antes de pedir el resumen. Revisá el enlace enviado por AWS.',
+    })
+    expect(mocks.getSnapshotMock).not.toHaveBeenCalled()
     expect(mocks.sendEmailMock).not.toHaveBeenCalled()
   })
 

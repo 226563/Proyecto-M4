@@ -1,10 +1,15 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { EmailVerificationCard } from '../components/EmailVerificationCard'
 import { TodoForm } from '../components/TodoForm'
 import { TodoList } from '../components/TodoList'
 import { useAuth } from '../hooks/useAuth'
 import { useTodos } from '../hooks/useTodos'
+import {
+  getEmailVerificationStatus,
+  requestEmailVerification,
+  type EmailVerificationStatus,
+} from '../services/emailVerificationService'
 import { sendTaskSummary } from '../services/summaryEmailService'
 
 export function TasksPage() {
@@ -14,6 +19,9 @@ export function TasksPage() {
   const [isSendingSummary, setIsSendingSummary] = useState(false)
   const [summaryMessage, setSummaryMessage] = useState<string | null>(null)
   const [summaryError, setSummaryError] = useState<string | null>(null)
+  const [emailVerificationStatus, setEmailVerificationStatus] =
+    useState<EmailVerificationStatus | 'loading' | 'sending' | 'error'>('loading')
+  const [emailVerificationError, setEmailVerificationError] = useState<string | null>(null)
 
   // TasksPage vive dentro de ProtectedRoute, por lo que user siempre existe acá.
   const { todos, loading, error, clearError, addTodo, editTodo, removeTodo, changeTodoStatus } =
@@ -42,6 +50,68 @@ export function TasksPage() {
       )
     } finally {
       setIsSendingSummary(false)
+    }
+  }
+
+  const refreshEmailVerificationStatus = useCallback(async () => {
+    try {
+      const result = await getEmailVerificationStatus()
+      setEmailVerificationStatus(result.status)
+      setEmailVerificationError(null)
+    } catch (error) {
+      setEmailVerificationError(
+        error instanceof Error ? error.message : 'No se pudo consultar la verificación.',
+      )
+      setEmailVerificationStatus((currentStatus) =>
+        currentStatus === 'loading' ? 'error' : currentStatus,
+      )
+    }
+  }, [])
+
+  useEffect(() => {
+    let isActive = true
+
+    getEmailVerificationStatus()
+      .then((result) => {
+        if (!isActive) return
+        setEmailVerificationStatus(result.status)
+        setEmailVerificationError(null)
+      })
+      .catch((error: unknown) => {
+        if (!isActive) return
+        setEmailVerificationError(
+          error instanceof Error ? error.message : 'No se pudo consultar la verificación.',
+        )
+        setEmailVerificationStatus('error')
+      })
+
+    return () => {
+      isActive = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (emailVerificationStatus !== 'pending') return
+
+    const intervalId = window.setInterval(() => {
+      void refreshEmailVerificationStatus()
+    }, 15000)
+
+    return () => window.clearInterval(intervalId)
+  }, [emailVerificationStatus, refreshEmailVerificationStatus])
+
+  const handleVerifyEmail = async () => {
+    setEmailVerificationStatus('sending')
+    setEmailVerificationError(null)
+
+    try {
+      const result = await requestEmailVerification()
+      setEmailVerificationStatus(result.status)
+    } catch (error) {
+      setEmailVerificationStatus('error')
+      setEmailVerificationError(
+        error instanceof Error ? error.message : 'No se pudo iniciar la verificación.',
+      )
     }
   }
 
@@ -144,7 +214,12 @@ export function TasksPage() {
           onDelete={removeTodo}
         />
 
-        <EmailVerificationCard email={user?.email ?? null} />
+        <EmailVerificationCard
+          email={user?.email ?? null}
+          status={emailVerificationStatus}
+          error={emailVerificationError}
+          onVerify={handleVerifyEmail}
+        />
       </div>
     </main>
   )
