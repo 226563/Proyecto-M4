@@ -4,6 +4,7 @@ import { getFirestore } from 'firebase-admin/firestore'
 import { getFirebaseAdminApp } from '../api-lib/firebaseAdmin.js'
 import { getSesEmailVerificationStatus } from '../api-lib/emailVerification.js'
 import { createSesClient } from '../api-lib/ses.js'
+import { createSummaryEmailHtml } from '../api-lib/summaryEmailTemplate.js'
 
 interface ApiRequest {
   method?: string
@@ -118,7 +119,13 @@ export default async function sendSummary(
         Destination: { ToAddresses: [user.email] },
         Message: {
           Subject: { Data: 'Resumen de tus tareas', Charset: 'UTF-8' },
-          Body: { Text: { Data: emailBody, Charset: 'UTF-8' } },
+          Body: {
+            Text: { Data: emailBody, Charset: 'UTF-8' },
+            Html: {
+              Data: createSummaryEmailHtml(todos),
+              Charset: 'UTF-8',
+            },
+          },
         },
       }),
     )

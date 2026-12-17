@@ -181,6 +181,9 @@ describe('función de resumen por email', () => {
                   'Total: 2\nCompletadas: 1\nPendientes: 1',
                 ),
               }),
+              Html: expect.objectContaining({
+                Data: expect.stringContaining('Resumen de tus tareas'),
+              }),
             },
           }),
         }),
